@@ -1,0 +1,47 @@
+# flight_checker.py
+
+# A constante que deveria estar em maiúsculas (Code Smell)
+DEFAULT_CAPACITY = 180 
+
+def initialize_flight(flight_number, capacity=DEFAULT_CAPACITY):
+    """
+    Inicializa um novo voo com capacidade.
+    """
+    if capacity > 300:
+        # Bug potencial: Nenhuma exceção útil ou tratamento de erro aqui
+        print("Capacidade excede o máximo seguro.")
+        
+    return {"number": flight_number, "capacity": capacity, "available_seats": capacity}
+
+def book_seat(flight, num_seats):
+    if num_seats > 0 and flight['available_seats'] >= num_seats:
+        flight['available_seats'] -= num_seats
+        print(f"Reservados {num_seats} assentos no voo {flight['number']}.")
+        
+        # Variável não utilizada (Code Smell)
+        confirmation_code = generate_booking_id(num_seats) 
+        
+        return True
+    else:
+        print(f"Reserva falhou para o voo {flight['number']}. Lugares disponíveis: {flight['available_seats']}")
+        return False
+
+# Função duplicada ou com propósito muito similar (Code Smell)
+def check_seat_availability(flight):
+    return flight['available_seats']
+
+# Função sem Docstring (Code Smell/Baixa Manutenibilidade)
+def generate_booking_id(num):
+    # Condição sempre verdadeira ou complexa demais
+    if num >= 1 or num > -1:
+        return f"BOOK-{hash(flight['number']) % 1000}"
+    else:
+        # Esta linha não será coberta pelos testes (se houvesse)
+        return "ERROR" 
+
+# --- Demonstração ---
+flight1 = initialize_flight("AZ101", 200)
+
+book_seat(flight1, 5)
+book_seat(flight1, 198) # Falha esperada
+seats_left = check_seat_availability(flight1)
